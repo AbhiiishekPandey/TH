@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { fabricationJobs } from '../data/mockData';
+// import { fabricationJobs } from '../data/mockData';
+const fabricationJobs: any[] = [];
 
 export const FabricationPage: React.FC = () => {
   const navigate = useNavigate();

@@ -59,7 +59,8 @@ export const ClothTable: React.FC<ClothTableProps> = ({
                 </div>
             </div>
 
-            <div className="flex-1 overflow-auto">
+            {/* Desktop Table View */}
+            <div className="hidden md:block flex-1 overflow-auto">
                 <table className="w-full text-left border-collapse">
                     <thead className="bg-gray-50 sticky top-0 z-10">
                         <tr>
@@ -87,7 +88,7 @@ export const ClothTable: React.FC<ClothTableProps> = ({
                                     <td className="px-6 py-4 text-sm text-gray-600">{item.clothType}</td>
                                     <td className="px-6 py-4 text-right">
                                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-bold ${item.quantity > 10 ? 'bg-green-100 text-green-800' :
-                                                item.quantity > 0 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'
+                                            item.quantity > 0 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'
                                             }`}>
                                             {item.quantity}
                                         </span>
@@ -136,6 +137,76 @@ export const ClothTable: React.FC<ClothTableProps> = ({
                         )}
                     </tbody>
                 </table>
+            </div>
+
+            {/* Mobile Card View */}
+            <div className="md:hidden flex-1 overflow-auto p-4 space-y-4 bg-gray-50">
+                {filteredData.length > 0 ? (
+                    filteredData.map((item) => (
+                        <div key={item.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 space-y-4">
+                            {/* Header */}
+                            <div className="flex justify-between items-start">
+                                <div>
+                                    <h3 className="font-bold text-gray-900 text-lg">{item.color}</h3>
+                                    <p className="text-gray-500 text-sm">{item.design}</p>
+                                </div>
+                                <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-sm font-bold ${item.quantity > 10 ? 'bg-green-100 text-green-800' :
+                                        item.quantity > 0 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'
+                                    }`}>
+                                    {item.quantity} units
+                                </span>
+                            </div>
+
+                            {/* Details Grid */}
+                            <div className="grid grid-cols-2 gap-2 text-sm">
+                                <div className="bg-gray-50 p-2 rounded-lg">
+                                    <span className="text-gray-400 text-xs block uppercase">Quality</span>
+                                    <span className="font-medium text-gray-700">{item.quality}</span>
+                                </div>
+                                <div className="bg-gray-50 p-2 rounded-lg">
+                                    <span className="text-gray-400 text-xs block uppercase">Type</span>
+                                    <span className="font-medium text-gray-700">{item.clothType}</span>
+                                </div>
+                            </div>
+
+                            {/* Action Buttons */}
+                            <div className="grid grid-cols-4 gap-2 pt-2 border-t border-gray-100">
+                                <button
+                                    onClick={() => onAddQuantity(item)}
+                                    className="flex flex-col items-center justify-center gap-1 p-2 rounded-lg bg-green-50 text-green-600 hover:bg-green-100 active:bg-green-200 transition-colors"
+                                >
+                                    <Plus className="w-5 h-5" />
+                                    <span className="text-[10px] font-medium">Add</span>
+                                </button>
+                                <button
+                                    onClick={() => onReduceQuantity(item)}
+                                    className="flex flex-col items-center justify-center gap-1 p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 active:bg-red-200 transition-colors"
+                                >
+                                    <Minus className="w-5 h-5" />
+                                    <span className="text-[10px] font-medium">Reduce</span>
+                                </button>
+                                <button
+                                    onClick={() => onEdit(item)}
+                                    className="flex flex-col items-center justify-center gap-1 p-2 rounded-lg bg-gray-50 text-gray-600 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+                                >
+                                    <Edit2 className="w-5 h-5" />
+                                    <span className="text-[10px] font-medium">Edit</span>
+                                </button>
+                                <button
+                                    onClick={() => onDelete(item)}
+                                    className="flex flex-col items-center justify-center gap-1 p-2 rounded-lg bg-gray-50 text-red-600 hover:bg-red-50 active:bg-red-100 transition-colors"
+                                >
+                                    <Trash2 className="w-5 h-5" />
+                                    <span className="text-[10px] font-medium">Delete</span>
+                                </button>
+                            </div>
+                        </div>
+                    ))
+                ) : (
+                    <div className="text-center py-12 text-gray-400">
+                        No stock items found.
+                    </div>
+                )}
             </div>
         </div>
     );

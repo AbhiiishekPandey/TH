@@ -76,7 +76,8 @@ export interface Staff {
 export interface NavigationItem {
   id: string;
   label: string;
-  icon?: string;
+  icon?: any;
+  path?: string;
   href?: string;
   children?: NavigationItem[];
   isActive?: boolean;

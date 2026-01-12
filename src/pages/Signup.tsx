@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { AlertCircle, Check, Loader2, X } from "lucide-react";
 
 export default function Signup() {
+    const nameRef = useRef<HTMLInputElement>(null);
     const emailRef = useRef<HTMLInputElement>(null);
     const passwordRef = useRef<HTMLInputElement>(null);
     const passwordConfirmRef = useRef<HTMLInputElement>(null);
@@ -44,7 +45,8 @@ export default function Signup() {
         try {
             setError("");
             setLoading(true);
-            await signup(emailRef.current!.value, passwordRef.current!.value);
+            // Updated to pass nameRef.current.value
+            await signup(nameRef.current!.value, emailRef.current!.value, passwordRef.current!.value);
             navigate("/");
         } catch (err: any) {
             console.error(err);
@@ -78,6 +80,17 @@ export default function Signup() {
                     )}
 
                     <form onSubmit={handleSubmit} className="space-y-6">
+                        <div>
+                            <label className="block text-sm font-medium text-text-secondary mb-2">Full Name</label>
+                            <input
+                                type="text"
+                                ref={nameRef}
+                                required
+                                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition-all"
+                                placeholder="John Doe"
+                            />
+                        </div>
+
                         <div>
                             <label className="block text-sm font-medium text-text-secondary mb-2">Email Address</label>
                             <input

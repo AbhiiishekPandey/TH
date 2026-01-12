@@ -2,24 +2,79 @@ import React, { useState } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { Dashboard } from './components/Dashboard';
-import { navigationItems } from './data/mockData';
 import { NavigationItem } from './types';
 import { Routes, Route } from 'react-router-dom';
+import { Home, Scissors, Settings, Factory, Package, ShoppingCart, Layers, Box } from 'lucide-react';
+
+import { ClothStockPage } from './pages/ClothStockPage';
+import { AuthProvider } from './context/AuthContext';
 import { CuttingProcessPage } from './pages/CuttingProcessPage';
 import { CuttingQueuePage } from './pages/CuttingQueuePage';
 import { ProcessingPage } from './pages/ProcessingPage';
 import { CuttingQueueAddPage } from './pages/CuttingQueueAddPage';
 import { FabricationPage } from './pages/FabricationPage';
 import { CutStockPage } from './pages/CutStockPage';
-import { ClothStockPage } from './pages/ClothStockPage';
-import { AuthProvider } from './context/AuthContext';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import ForgotPassword from './pages/ForgotPassword';
 import PrivateRoute from './components/PrivateRoute';
 
+const navigationItems: NavigationItem[] = [
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    icon: Home,
+    path: '/',
+  },
+  {
+    id: 'cut-stock',
+    label: 'Cut Stock',
+    icon: Layers,
+    path: '/stock/cut',
+  },
+  {
+    id: 'cloth-stock',
+    label: 'Cloth Stock',
+    icon: Box,
+    path: '/stock/cloth',
+  },
+  {
+    id: 'cutting',
+    label: 'Cutting',
+    icon: Scissors,
+    children: [
+      { id: 'cutting-queue', label: 'Queue', path: '/cutting/queue' },
+      { id: 'cutting-process', label: 'In Process', path: '/cutting/process/new' },
+    ],
+  },
+  {
+    id: 'processing',
+    label: 'Processing',
+    icon: Settings,
+    path: '/processing/list',
+  },
+  {
+    id: 'fabrication',
+    label: 'Fabrication',
+    icon: Factory,
+    path: '/fabrication',
+  },
+  {
+    id: 'finished-goods',
+    label: 'Finished Goods',
+    icon: Package,
+    path: '/finished-goods',
+  },
+  {
+    id: 'orders',
+    label: 'Orders',
+    icon: ShoppingCart,
+    path: '/orders',
+  },
+];
+
 function AuthenticatedLayout() {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeNavigation, setActiveNavigation] = useState<NavigationItem[]>(navigationItems);
 
   const handleMenuClick = () => {
@@ -51,10 +106,14 @@ function AuthenticatedLayout() {
   return (
     <div className="flex h-screen bg-background">
       {/* Sidebar */}
-      <div className={`${sidebarOpen ? 'block' : 'hidden'} lg:block`}>
+      <div
+        className={`fixed inset-y-0 left-0 z-50 transform transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+      >
         <Sidebar
           items={activeNavigation}
           onItemClick={handleNavigationClick}
+          onClose={() => setSidebarOpen(false)}
         />
       </div>
 

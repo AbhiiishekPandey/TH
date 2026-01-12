@@ -7,7 +7,16 @@ import { QuantityModal } from '../components/cloth/QuantityModal';
 import { ClothStock } from '../types/cloth';
 
 export const ClothStockPage = () => {
-    const { clothStock, loading, addCloth, updateCloth, deleteCloth, adjustQuantity } = useClothStock();
+    const {
+        data: clothStock,
+        loading,
+        error,
+        addCloth,
+        updateCloth,
+        deleteCloth,
+        adjustQuantity
+    } = useClothStock();
+
 
     // Modals state
     const [isFormOpen, setIsFormOpen] = useState(false);
@@ -64,10 +73,32 @@ export const ClothStockPage = () => {
         return true;
     };
 
-    if (loading) {
+    if (loading) return <p className="p-6 text-gray-500">Loading...</p>;
+    if (error) return <p className="p-6 text-red-500">{error}</p>;
+    // Keep header so user can still Add Stock even if empty
+    if (!clothStock.length) {
         return (
-            <div className="flex items-center justify-center h-full">
-                <Loader2 className="w-8 h-8 animate-spin text-primary-500" />
+            <div className="p-6 h-full flex flex-col gap-6">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h1 className="text-2xl font-bold text-gray-900">Cloth Stock Register</h1>
+                        <p className="text-gray-500 mt-1">Manage your inventory, designs, and quantities.</p>
+                    </div>
+                    <button onClick={handleAddClick} className="btn-primary flex items-center gap-2">
+                        <Plus className="w-5 h-5" />
+                        Add New Stock
+                    </button>
+                </div>
+                <div className="flex-1 flex items-center justify-center text-gray-400">
+                    <p>No cloth stock available</p>
+                </div>
+                <ClothFormModal
+                    isOpen={isFormOpen}
+                    onClose={() => setIsFormOpen(false)}
+                    onSubmit={handleFormSubmit}
+                    initialData={selectedCloth}
+                    mode={formMode}
+                />
             </div>
         );
     }

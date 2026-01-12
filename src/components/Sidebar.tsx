@@ -1,45 +1,21 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard,
-  Package,
-  ShoppingCart,
-  Users,
-  MoreHorizontal,
   ChevronDown,
   ChevronRight,
-  LogOut,
-  User
+  X,
 } from 'lucide-react';
 import { NavigationItem } from '../types';
 import { cn } from '../utils/cn';
-import { useAuth } from '../context/AuthContext';
 
 interface SidebarProps {
   items: NavigationItem[];
   onItemClick: (item: NavigationItem) => void;
+  onClose: () => void;
 }
 
-const iconMap = {
-  LayoutDashboard,
-  Package,
-  ShoppingCart,
-  Users,
-  MoreHorizontal,
-};
-
-export const Sidebar: React.FC<SidebarProps> = ({ items, onItemClick }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ items, onItemClick, onClose }) => {
   const navigate = useNavigate();
-  const { logout } = useAuth();
-
-  const handleLogout = async () => {
-    try {
-      await logout();
-      navigate('/login');
-    } catch (error) {
-      console.error("Failed to log out", error);
-    }
-  };
 
   const [expandedItems, setExpandedItems] = useState<Set<string>>(
     new Set(items.filter(item => item.isExpanded).map(item => item.id))
@@ -55,12 +31,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ items, onItemClick }) => {
     setExpandedItems(newExpanded);
   };
 
-  const renderIcon = (iconName?: string) => {
-    if (!iconName || !iconMap[iconName as keyof typeof iconMap]) {
-      return null;
-    }
-    const IconComponent = iconMap[iconName as keyof typeof iconMap];
-    return <IconComponent className="w-5 h-5" />;
+
+
+  const renderIcon = (Icon: any) => {
+    if (!Icon) return null;
+    // If it's a string (legacy), try to map it or ignore
+    if (typeof Icon === 'string') return null;
+    // If it's a component
+    return <Icon className="w-5 h-5" />;
   };
 
   const renderMenuItem = (item: NavigationItem, level: number = 0) => {
@@ -115,22 +93,28 @@ export const Sidebar: React.FC<SidebarProps> = ({ items, onItemClick }) => {
   return (
     <div className="w-64 bg-white border-r border-gray-200 h-full overflow-y-auto">
       <div className="p-6">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
-            <span className="text-white font-bold text-sm">TH</span>
+        <div className="flex items-center justify-between gap-3 mb-8">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
+              <span className="text-white font-bold text-sm">TH</span>
+            </div>
+            <div>
+              <h1 className="font-bold text-lg text-gray-900">T.H Garments</h1>
+              <p className="text-xs text-gray-500">Management System</p>
+            </div>
           </div>
-          <div>
-            <h1 className="font-bold text-lg text-gray-900">T.H Garments</h1>
-            <p className="text-xs text-gray-500">Management System</p>
-          </div>
+          <button
+            onClick={onClose}
+            className="p-1 rounded-md text-gray-500 hover:bg-gray-100 lg:hidden"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
         <nav className="space-y-1">
           {items.map(item => renderMenuItem(item))}
         </nav>
       </div>
-
-
     </div>
   );
 };

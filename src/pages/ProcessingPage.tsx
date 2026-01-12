@@ -1,7 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { processingJobs } from '../data/mockData';
+import { useProcessing } from '../context/ProcessingContext';
+
+// import { processingJobs } from '../data/mockData';
+const processingJobs: any[] = [];
 
 type ProcessingRow = {
   id: string;
@@ -15,28 +18,13 @@ type DeliveredRow = ProcessingRow & {
   dateReceived: string; // ISO
 };
 
+
 export const ProcessingPage: React.FC = () => {
-  // id is not required for the list view, but kept for URL compatibility
-  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { items: processing, loading, error } = useProcessing();
 
-  const initialProcessing: ProcessingRow[] = useMemo(
-    () =>
-      processingJobs
-        .map((j, idx) => ({
-          id: j.id,
-          serialNo: j.orderNumber || String(idx + 1),
-          orgOrDressName: `${j.product}${j.customer ? ` - ${j.customer}` : ''}`,
-          sizes: j.sizes,
-          // Use a stable ISO string so we can sort earliest first
-          dateGiven: '2024-07-21',
-        }))
-        // Earliest first
-        .sort((a, b) => a.dateGiven.localeCompare(b.dateGiven)),
-    []
-  );
-
-  const [processing, setProcessing] = useState<ProcessingRow[]>(initialProcessing);
+  // For Delivered view, we might need a separate state or filter if backend supports it.
+  // For now, focusing on 'processing' list as per instructions.
   const [delivered, setDelivered] = useState<DeliveredRow[]>([]);
   const [selected, setSelected] = useState<Record<string, boolean>>({});
 
@@ -47,20 +35,13 @@ export const ProcessingPage: React.FC = () => {
   };
 
   const handleDeliverSelected = () => {
+    // Logic for moving to delivered (Finished Goods) - Stubbed for now
     if (selectedIds.length === 0) return;
-    const nowIso = new Date().toISOString().slice(0, 10);
-
-    const toDeliver = processing.filter((p) => selectedIds.includes(p.id));
-    const remaining = processing.filter((p) => !selectedIds.includes(p.id));
-
-    setProcessing(remaining);
-    setDelivered((prev) =>
-      [...prev, ...toDeliver.map((p) => ({ ...p, dateReceived: nowIso }))]
-        // Sort by earliest received
-        .sort((a, b) => (a.dateReceived || '').localeCompare(b.dateReceived || ''))
-    );
-    setSelected({});
+    console.log('Moving to finished goods not yet implemented');
   };
+
+  if (loading) return <div className="p-6 text-center text-gray-500">Loading processing items...</div>;
+  if (error) return <div className="p-6 text-center text-danger-600">{error}</div>;
 
   return (
     <div className="p-6 space-y-6">
@@ -139,44 +120,13 @@ export const ProcessingPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Delivered list */}
+        {/* Delivered list - Kept Stubbed */}
         <div>
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold text-gray-900">Delivered (only stage)</h3>
             <span className="text-xs text-gray-500">Sorted by date delivered (earliest)</span>
           </div>
-
-          <div className="grid grid-cols-12 text-xs font-medium text-gray-500 mb-2">
-            <div className="col-span-2">S. no</div>
-            <div className="col-span-3">Org / Dress name</div>
-            <div className="col-span-3">Size & quantity</div>
-            <div className="col-span-2">Date given</div>
-            <div className="col-span-2">Date received</div>
-          </div>
-
-          <div className="divide-y divide-gray-200 rounded-lg bg-gray-50">
-            {delivered.map((row) => (
-              <div key={row.id} className="grid grid-cols-12 items-center p-2">
-                <div className="col-span-2 text-sm text-gray-900">{row.serialNo}</div>
-                <div className="col-span-3 text-sm text-gray-900 truncate">{row.orgOrDressName}</div>
-                <div className="col-span-3 text-xs text-gray-700">
-                  <div className="flex flex-wrap gap-2">
-                    {row.sizes.map((s) => (
-                      <span key={s.size} className="inline-flex items-center gap-1 bg-white border border-gray-200 rounded px-2 py-0.5">
-                        <span className="text-gray-500">{s.size}</span>
-                        <span className="font-semibold text-gray-900">{s.quantity}</span>
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div className="col-span-2 text-sm text-gray-900">{row.dateGiven}</div>
-                <div className="col-span-2 text-sm text-gray-900">{row.dateReceived}</div>
-              </div>
-            ))}
-            {delivered.length === 0 && (
-              <div className="p-4 text-sm text-gray-500">No delivered items yet.</div>
-            )}
-          </div>
+          <div className="p-4 text-sm text-gray-500 bg-gray-50 rounded-lg">Delivered items not yet migrated to SQL.</div>
         </div>
       </div>
     </div>

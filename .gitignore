@@ -28,3 +28,5 @@ yarn-error.log*
 *.swp
 *.swo
 node_modules
+
+.env

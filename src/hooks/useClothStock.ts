@@ -1,51 +1,62 @@
-import { useState, useEffect } from 'react';
-import {
-    collection,
-    onSnapshot,
-    addDoc,
-    updateDoc,
-    deleteDoc,
-    doc,
-    serverTimestamp,
-    query,
-    orderBy,
-    increment
-} from 'firebase/firestore';
-import { db } from '../firebase';
-import { ClothStock } from '../types/cloth';
+import { useEffect, useState, useCallback } from "react";
+import { ClothStock } from "../types/cloth";
 
-export function useClothStock() {
-    const [clothStock, setClothStock] = useState<ClothStock[]>([]);
+const API_URL = "/api/cloth-stock";
+
+export const useClothStock = () => {
+    const [data, setData] = useState<ClothStock[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        const q = query(collection(db, 'clothStock'), orderBy('createdAt', 'desc'));
+    const getAuthHeader = (): Record<string, string> => {
+        const token = localStorage.getItem('token');
+        return token ? { 'Authorization': `Bearer ${token}` } : {};
+    };
 
-        const unsubscribe = onSnapshot(q, (snapshot) => {
-            const stockData = snapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            })) as ClothStock[];
+    const fetchClothStock = useCallback(async () => {
+        try {
+            setLoading(true);
+            const headers = getAuthHeader();
+            const res = await fetch(API_URL, { headers });
 
-            setClothStock(stockData);
+            if (res.status === 401) {
+                setError("Unauthorized. Please login again.");
+                return;
+            }
+
+            if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+            const result = await res.json();
+            if (Array.isArray(result)) {
+                setData(result);
+            } else {
+                setData([]);
+            }
+            setError(null);
+        } catch (err) {
+            console.error("Failed to fetch cloth stock:", err);
+            setError("Failed to load cloth stock");
+        } finally {
             setLoading(false);
-        }, (err) => {
-            console.error("Error fetching cloth stock:", err);
-            setError("Failed to fetch stock data");
-            setLoading(false);
-        });
-
-        return () => unsubscribe();
+        }
     }, []);
 
-    const addCloth = async (data: Omit<ClothStock, 'id' | 'createdAt' | 'updatedAt'>) => {
+    useEffect(() => {
+        fetchClothStock();
+    }, [fetchClothStock]);
+
+    const addCloth = async (clothData: Omit<ClothStock, 'id' | 'createdAt' | 'updatedAt'>) => {
         try {
-            await addDoc(collection(db, 'clothStock'), {
-                ...data,
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp()
+            const headers = {
+                ...getAuthHeader(),
+                'Content-Type': 'application/json'
+            };
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify(clothData)
             });
+            if (!res.ok) throw new Error('Failed to add cloth');
+            await fetchClothStock(); // Refresh
             return true;
         } catch (err) {
             console.error("Error adding cloth:", err);
@@ -53,13 +64,19 @@ export function useClothStock() {
         }
     };
 
-    const updateCloth = async (id: string, data: Partial<ClothStock>) => {
+    const updateCloth = async (id: string, clothData: Partial<ClothStock>) => {
         try {
-            const clothRef = doc(db, 'clothStock', id);
-            await updateDoc(clothRef, {
-                ...data,
-                updatedAt: serverTimestamp()
+            const headers = {
+                ...getAuthHeader(),
+                'Content-Type': 'application/json'
+            };
+            const res = await fetch(`${API_URL}/${id}`, {
+                method: 'PUT',
+                headers,
+                body: JSON.stringify(clothData)
             });
+            if (!res.ok) throw new Error('Failed to update cloth');
+            await fetchClothStock();
             return true;
         } catch (err) {
             console.error("Error updating cloth:", err);
@@ -67,23 +84,15 @@ export function useClothStock() {
         }
     };
 
-    const adjustQuantity = async (id: string, amount: number) => {
-        try {
-            const clothRef = doc(db, 'clothStock', id);
-            await updateDoc(clothRef, {
-                quantity: increment(amount),
-                updatedAt: serverTimestamp()
-            });
-            return true;
-        } catch (err) {
-            console.error("Error adjusting quantity:", err);
-            throw err;
-        }
-    };
-
     const deleteCloth = async (id: string) => {
         try {
-            await deleteDoc(doc(db, 'clothStock', id));
+            const headers = getAuthHeader();
+            const res = await fetch(`${API_URL}/${id}`, {
+                method: 'DELETE',
+                headers
+            });
+            if (!res.ok) throw new Error('Failed to delete cloth');
+            await fetchClothStock();
             return true;
         } catch (err) {
             console.error("Error deleting cloth:", err);
@@ -91,13 +100,30 @@ export function useClothStock() {
         }
     };
 
+    const adjustQuantity = async (id: string, amount: number) => {
+        try {
+            // Find current quantity locally to calculate new quantity
+            // Note: In a real concurrent app, backend should handle increment
+            const item = data.find(d => d.id === id);
+            if (!item) throw new Error('Item not found');
+
+            const newQuantity = Number(item.quantity) + amount;
+            await updateCloth(id, { quantity: newQuantity });
+            return true;
+        } catch (err) {
+            console.error("Error adjusting quantity:", err);
+            throw err;
+        }
+    };
+
     return {
-        clothStock,
+        data,
         loading,
         error,
         addCloth,
         updateCloth,
+        deleteCloth,
         adjustQuantity,
-        deleteCloth
+        refresh: fetchClothStock
     };
-}
+};

@@ -37,7 +37,13 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick, onAddClick }) => {
 
   return (
     <header className="bg-white border-b border-gray-200 px-6 py-4 relative z-20">
-      <div className="flex items-center justify-end">
+      <div className="flex items-center justify-between lg:justify-end">
+        <button
+          onClick={onMenuClick}
+          className="p-2 -ml-2 mr-2 text-gray-600 hover:bg-gray-100 rounded-lg lg:hidden"
+        >
+          <Menu className="w-6 h-6" />
+        </button>
 
 
         <div className="flex items-center gap-4">

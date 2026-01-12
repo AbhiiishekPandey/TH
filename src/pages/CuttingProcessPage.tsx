@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Plus } from 'lucide-react';
-import { cuttingJobs } from '../data/mockData';
+// import { cuttingJobs } from '../data/mockData';
 import { useCuttingQueue } from '../context/CuttingQueueContext';
 import { useCutStock } from '../context/CutStockContext';
 import { BulkInventoryInput } from '../components/common/BulkInventoryInput';
@@ -12,10 +12,11 @@ export const CuttingProcessPage: React.FC = () => {
   const { items, currentProcess } = useCuttingQueue();
   const { addRecord } = useCutStock();
   const queueItem = items.find((i) => i.id === id);
-  const job = cuttingJobs.find((j) => j.id === id);
+  // const job = cuttingJobs.find((j) => j.id === id);
+  const job: any = undefined; // Placeholder
 
-  const initialSizes = (queueItem?.sizes ?? currentProcess?.sizes ?? job?.sizes ?? cuttingJobs[0].sizes);
-  const title = (queueItem?.title ?? currentProcess?.title ?? job?.product ?? cuttingJobs[0].product);
+  const initialSizes = (queueItem?.sizes ?? currentProcess?.sizes ?? []);
+  const title = (queueItem?.title ?? currentProcess?.title ?? 'Unknown Product');
 
   const [quantities, setQuantities] = useState<Record<string, number>>(
     () => initialSizes.reduce((acc, s) => ({ ...acc, [s.size]: s.quantity }), {} as Record<string, number>)
